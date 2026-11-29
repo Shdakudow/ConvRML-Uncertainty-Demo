@@ -239,9 +239,7 @@ function initUnpaired() {
         const frame = Math.min(meta.names.length - 1, Math.floor(time * meta.fps + 0.0001));
         tiles.forEach(({ ctx, x, y, canvas }) => {
           if (canvas.offsetParent === null) return;
-          const useAbsoluteTile = canvas.dataset.method === "qutcc" &&
-            canvas.dataset.kind === "width" && !signed.checked;
-          ctx.drawImage(video, x, useAbsoluteTile ? 0 : y, 480, 270, 0, 0, 480, 270);
+          ctx.drawImage(video, x, y, 480, 270, 0, 0, 480, 270);
         });
         slider.value = frame;
         label.textContent = (frame + 1) + " / " + meta.names.length;
