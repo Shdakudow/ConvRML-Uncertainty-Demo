@@ -186,13 +186,7 @@ async function dcLoadExample() {
     document.getElementById("dc-random").onclick = () => { dcIndex = Math.floor(Math.random() * dcData.scenes.length); dcSel.value = dcIndex; dcLoadExample(); };
     document.getElementById("dc-channel").onchange = dcRenderPixel;
     document.getElementById("dc-pixelInspector").ontoggle = dcDrawImages;
-    document.getElementById("dc-blur").onchange = () => {
-      if (dcExample) {
-        const scale = dcSharedScale();
-        for (const c of document.querySelectorAll('#dc-matrix [data-kind="width"], #dc-matrix [data-kind="error"]'))
-          paint(c, c.dataset.kind, c.dataset.method, DC_CTX, scale);
-      }
-    };
+    document.getElementById("dc-blur").onchange = () => { if (dcExample) dcDrawImages(); };
     document.getElementById("excludeEnsemble")?.addEventListener("change", () => {
       if (dcExample) dcDrawImages();
     });

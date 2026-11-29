@@ -393,13 +393,7 @@ function initVideoLayout() {
     $("#random").onclick = () => { index = Math.floor(Math.random() * data.scenes.length); $("#example").value = index; loadExample(); };
     $("#channel").onchange = renderPixel;
     $("#pixelInspector").ontoggle = drawImages;
-    $("#blur").onchange = () => {
-      if (example) {
-        const scale = mirflickrScale();
-        for (const canvas of document.querySelectorAll('#matrix [data-kind="width"], #matrix [data-kind="error"]'))
-          paint(canvas, canvas.dataset.kind, canvas.dataset.method, null, scale);
-      }
-    };
+    $("#blur").onchange = () => { if (example) drawImages(); };
     $("#showBounds").onclick = () => { const on = $("#matrix").classList.toggle("show-bounds"); $("#showBounds").setAttribute("aria-expanded", on); $("#showBounds").textContent = on ? "Hide bounds" : "Show bounds"; };
 
     function rememberTab(key, value) {
