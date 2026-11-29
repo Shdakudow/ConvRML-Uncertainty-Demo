@@ -43,17 +43,30 @@ function dcSharedScale() {
   return s;
 }
 
+function dcMethodScale(method) {
+  const arrMax = arr => arr.reduce((m, v) => v > m ? v : m, 0);
+  const m = dcExample?.models[method];
+  if (!m) return 1e-9;
+  return Math.max(1e-9, arrMax(displayMap(m, "error", dcExample, DC_CTX.blurEl)), arrMax(displayMap(m, "width", dcExample, DC_CTX.blurEl)));
+}
+
 function dcDrawImages() {
   if (!dcExample) return;
-  const scale = dcSharedScale();
+  const indiv = document.getElementById("individualScale")?.checked;
+  const sharedScale = indiv ? null : dcSharedScale();
   const eEl = document.getElementById("dc-scaleE");
   const wEl = document.getElementById("dc-scaleW");
-  if (eEl) eEl.textContent = scale.toFixed(3);
-  if (wEl) wEl.textContent = scale.toFixed(3);
+  if (eEl) eEl.textContent = indiv ? "per-model" : sharedScale.toFixed(3);
+  if (wEl) wEl.textContent = indiv ? "per-model" : sharedScale.toFixed(3);
   paint(document.getElementById("dc-measurement"), "measurement", null, DC_CTX);
   paint(document.getElementById("dc-target"), "target", null, DC_CTX);
+  const scales = indiv ? Object.fromEntries(dcData.models.map(m => [m, dcMethodScale(m)])) : null;
   for (const c of document.querySelectorAll("#dc-matrix canvas"))
-    paint(c, c.dataset.kind, c.dataset.method, DC_CTX, scale);
+    paint(c, c.dataset.kind, c.dataset.method, DC_CTX, indiv ? scales[c.dataset.method] : sharedScale);
+  for (const method of dcData.models) {
+    const el = document.getElementById(`dc-indiv-scale-${method}`);
+    if (el) el.textContent = indiv && dcExample?.models[method] ? `Scale ${scales[method].toFixed(3)}` : "";
+  }
   dcRenderPixel();
 }
 
@@ -105,7 +118,7 @@ function dcRenderExample() {
       widthLabel += `<small class="mean-width metric-gap">Spearman ${m._spearman.toFixed(4)}</small>` +
         `<small class="mean-width">AUSE ${m._ause.toFixed(4)}</small>`;
     }
-    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}</div>`;
+    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}<small class="mean-width" id="dc-indiv-scale-${method}"></small></div>`;
     if (!m) {
       html += `<div class="method-row">${nameDiv}<p class="pending-method">Inference pending.</p></div>`;
       continue;
@@ -188,6 +201,12 @@ async function dcLoadExample() {
     document.getElementById("dc-pixelInspector").ontoggle = dcDrawImages;
     document.getElementById("dc-blur").onchange = () => { if (dcExample) dcDrawImages(); };
     document.getElementById("excludeEnsemble")?.addEventListener("change", () => {
+      if (dcExample) dcDrawImages();
+    });
+    document.getElementById("medianFilter")?.addEventListener("change", () => {
+      if (dcExample) dcDrawImages();
+    });
+    document.getElementById("individualScale")?.addEventListener("change", () => {
       if (dcExample) dcDrawImages();
     });
     document.getElementById("dc-showBounds").onclick = () => {

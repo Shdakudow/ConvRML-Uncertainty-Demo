@@ -135,14 +135,37 @@ function rawMap(model, kind, ex) {
   return values;
 }
 
+function medianFilter(arr, width, height) {
+  const out = new Float32Array(arr.length);
+  const buf = new Float32Array(9);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          buf[n++] = arr[Math.max(0, Math.min(height - 1, y + dy)) * width + Math.max(0, Math.min(width - 1, x + dx))];
+        }
+      buf.subarray(0, 9).sort();
+      out[y * width + x] = buf[4];
+    }
+  }
+  return out;
+}
+
 function displayMap(model, kind, ex, blurEl) {
   ex ??= example;
   const raw = rawMap(model, kind, ex);
   const sigma = Number((blurEl ?? $("#blur")).value);
-  if (!sigma) return raw;
+  const median = document.getElementById("medianFilter")?.checked;
+  if (!sigma && !median) return raw;
+  const cacheKey = `${median ? "m" : ""}${sigma}`;
   model.smoothed ??= {};
-  model.smoothed[sigma] ??= {};
-  return model.smoothed[sigma][widthKey(model, kind, ex)] ??= smoothMap(raw, sigma, ex.width, ex.height);
+  model.smoothed[cacheKey] ??= {};
+  const wk = widthKey(model, kind, ex);
+  if (model.smoothed[cacheKey][wk]) return model.smoothed[cacheKey][wk];
+  let arr = median ? medianFilter(raw, ex.width, ex.height) : raw;
+  if (sigma) arr = smoothMap(arr, sigma, ex.width, ex.height);
+  return model.smoothed[cacheKey][wk] = arr;
 }
 
 function paint(canvas, kind, model, pctx, scale = 1) {
@@ -216,6 +239,13 @@ function renderPixel() {
   }).join("");
 }
 
+function methodScale(method) {
+  const arrMax = arr => arr.reduce((m, v) => v > m ? v : m, 0);
+  const m = example?.models[method];
+  if (!m) return 1e-9;
+  return Math.max(1e-9, arrMax(displayMap(m, "error")), arrMax(displayMap(m, "width")));
+}
+
 function mirflickrScale() {
   const arrMax = arr => arr.reduce((m, v) => v > m ? v : m, 0);
   const exclude = document.getElementById("excludeEnsemble")?.checked;
@@ -231,15 +261,21 @@ function mirflickrScale() {
 
 function drawImages() {
   if (!example) return;
-  const scale = mirflickrScale();
+  const indiv = document.getElementById("individualScale")?.checked;
+  const sharedScale = indiv ? null : mirflickrScale();
   const eEl = document.getElementById("scaleE");
   const wEl = document.getElementById("scaleW");
-  if (eEl) eEl.textContent = scale.toFixed(3);
-  if (wEl) wEl.textContent = scale.toFixed(3);
+  if (eEl) eEl.textContent = indiv ? "per-model" : sharedScale.toFixed(3);
+  if (wEl) wEl.textContent = indiv ? "per-model" : sharedScale.toFixed(3);
   paint($("#measurement"), "measurement");
   paint($("#target"), "target");
+  const scales = indiv ? Object.fromEntries(METHODS.map(m => [m, methodScale(m)])) : null;
   for (const c of document.querySelectorAll("#matrix canvas"))
-    paint(c, c.dataset.kind, c.dataset.method, null, scale);
+    paint(c, c.dataset.kind, c.dataset.method, null, indiv ? scales[c.dataset.method] : sharedScale);
+  for (const method of METHODS) {
+    const el = document.getElementById(`indiv-scale-${method}`);
+    if (el) el.textContent = indiv && example?.models[method] ? `Scale ${scales[method].toFixed(3)}` : "";
+  }
   renderPixel();
 }
 
@@ -269,7 +305,7 @@ function renderExample() {
         `<small class="mean-width metric-gap">Spearman ${m._spearman.toFixed(4)}</small>` +
         `<small class="mean-width">AUSE ${m._ause.toFixed(4)}</small>`;
     }
-    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}</div>`;
+    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}<small class="mean-width" id="indiv-scale-${method}"></small></div>`;
     if (!m) {
       html += `<div class="method-row">${nameDiv}<p class="pending-method">Inference pending.</p></div>`;
       continue;
@@ -452,6 +488,12 @@ function initVideoLayout() {
     initVideoLayout();
     initUnpaired();
     document.getElementById("excludeEnsemble").addEventListener("change", () => {
+      if (example) drawImages();
+    });
+    document.getElementById("medianFilter")?.addEventListener("change", () => {
+      if (example) drawImages();
+    });
+    document.getElementById("individualScale")?.addEventListener("change", () => {
       if (example) drawImages();
     });
     $("#signedWidth").addEventListener("change", () => {
