@@ -9,6 +9,7 @@ const DC_EXPORT_VERSION = {};
 const DC_CTX = {
   get ex() { return dcExample; },
   get blurEl() { return document.getElementById("dc-blur"); },
+  get thresholdEl() { return document.getElementById("dc-threshold"); },
   get inspectorEl() { return document.getElementById("dc-pixelInspector"); },
   get pt() { return dcPoint; },
   onPixelClick(canvas) {
@@ -213,6 +214,9 @@ async function dcLoadExample() {
       if (dcExample) dcDrawImages();
     });
     document.getElementById("individualScale")?.addEventListener("change", () => {
+      if (dcExample) dcDrawImages();
+    });
+    document.getElementById("dc-threshold")?.addEventListener("change", () => {
       if (dcExample) dcDrawImages();
     });
     document.getElementById("dc-showBounds").onclick = () => {

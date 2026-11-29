@@ -171,6 +171,7 @@ function displayMap(model, kind, ex, blurEl) {
 function paint(canvas, kind, model, pctx, scale = 1) {
   const ex = pctx?.ex ?? example;
   const blurEl = pctx?.blurEl ?? null;
+  const thresholdEl = pctx?.thresholdEl ?? document.getElementById("widthThreshold");
   const inspectorEl = pctx?.inspectorEl ?? $("#pixelInspector");
   const pt = pctx?.pt ?? point;
   const { width: w, height: h } = ex, N = w * h;
@@ -184,10 +185,12 @@ function paint(canvas, kind, model, pctx, scale = 1) {
   else arr = ex.models[model][kind];
   const markCrossing = kind === "width" && model === "qutcc" && $("#signedWidth").checked;
   const qModel = ex.models.qutcc;
+  const threshold = kind === "width" ? Number(thresholdEl?.value ?? 0) : 0;
   for (let i = 0; i < N; i++) {
     let rgb;
     if (kind === "error" || kind === "width") {
-      rgb = heat(arr[i] / scale);
+      const v = arr[i] / scale;
+      rgb = (threshold > 0 && v < threshold) ? [0, 0, 0] : heat(v);
       if (markCrossing && (qModel.lower[i] > qModel.upper[i] ||
           qModel.lower[N+i] > qModel.upper[N+i] || qModel.lower[2*N+i] > qModel.upper[2*N+i]))
         rgb = [227,32,201];
@@ -500,6 +503,9 @@ function initVideoLayout() {
       if (example) drawImages();
     });
     document.getElementById("individualScale")?.addEventListener("change", () => {
+      if (example) drawImages();
+    });
+    document.getElementById("widthThreshold")?.addEventListener("change", () => {
       if (example) drawImages();
     });
     $("#signedWidth").addEventListener("change", () => {
