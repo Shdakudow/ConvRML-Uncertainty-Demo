@@ -378,6 +378,7 @@ function initWGTPictures() {
         <div class="wgt-method-header">
           <span class="wgt-method-name" style="color:${COLORS[method]}">${NAMES[method]}</span>
           <span class="wgt-avg-width">(avg width: N/A)</span>
+          <span class="wgt-max-width" style="display:none"></span>
         </div>
         <div class="wgt-pair">
           <figure><figcaption>Reconstruction</figcaption><canvas data-kind="prediction" data-method="${method}" width="480" height="270"></canvas></figure>
@@ -406,6 +407,7 @@ function initVideoLayout() {
           <div class="wgt-method-header">
             <span class="wgt-method-name" style="color:${COLORS[method]}">${NAMES[method]}</span>
             <span class="wgt-avg-width">(avg width: N/A)</span>
+            <span class="wgt-max-width" style="display:none"></span>
           </div>
           <div class="wgt-pair">
             <figure><figcaption>Reconstruction</figcaption><canvas data-kind="prediction" data-method="${method}" width="480" height="270"></canvas></figure>
