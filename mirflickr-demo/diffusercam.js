@@ -64,8 +64,14 @@ function dcDrawImages() {
   for (const c of document.querySelectorAll("#dc-matrix canvas"))
     paint(c, c.dataset.kind, c.dataset.method, DC_CTX, indiv ? scales[c.dataset.method] : sharedScale);
   for (const method of dcData.models) {
-    const el = document.getElementById(`dc-indiv-scale-${method}`);
-    if (el) el.textContent = indiv && dcExample?.models[method] ? `Scale ${scales[method].toFixed(3)}` : "";
+    const barEl = document.getElementById(`dc-indiv-scale-${method}`);
+    if (!barEl) continue;
+    if (indiv && dcExample?.models[method]) {
+      barEl.style.display = "";
+      barEl.querySelector(".indiv-scale-val").textContent = scales[method].toFixed(3);
+    } else {
+      barEl.style.display = "none";
+    }
   }
   dcRenderPixel();
 }
@@ -118,7 +124,7 @@ function dcRenderExample() {
       widthLabel += `<small class="mean-width metric-gap">Spearman ${m._spearman.toFixed(4)}</small>` +
         `<small class="mean-width">AUSE ${m._ause.toFixed(4)}</small>`;
     }
-    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}<small class="mean-width" id="dc-indiv-scale-${method}"></small></div>`;
+    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}<div class="map-key indiv-scale-bar" id="dc-indiv-scale-${method}" style="display:none"><span class="gradient" style="width:50px" aria-hidden="true"></span><span class="scale-tick indiv-scale-val">…</span></div></div>`;
     if (!m) {
       html += `<div class="method-row">${nameDiv}<p class="pending-method">Inference pending.</p></div>`;
       continue;

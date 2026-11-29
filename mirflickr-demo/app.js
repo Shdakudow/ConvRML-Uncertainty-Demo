@@ -273,8 +273,14 @@ function drawImages() {
   for (const c of document.querySelectorAll("#matrix canvas"))
     paint(c, c.dataset.kind, c.dataset.method, null, indiv ? scales[c.dataset.method] : sharedScale);
   for (const method of METHODS) {
-    const el = document.getElementById(`indiv-scale-${method}`);
-    if (el) el.textContent = indiv && example?.models[method] ? `Scale ${scales[method].toFixed(3)}` : "";
+    const barEl = document.getElementById(`indiv-scale-${method}`);
+    if (!barEl) continue;
+    if (indiv && example?.models[method]) {
+      barEl.style.display = "";
+      barEl.querySelector(".indiv-scale-val").textContent = scales[method].toFixed(3);
+    } else {
+      barEl.style.display = "none";
+    }
   }
   renderPixel();
 }
@@ -305,7 +311,7 @@ function renderExample() {
         `<small class="mean-width metric-gap">Spearman ${m._spearman.toFixed(4)}</small>` +
         `<small class="mean-width">AUSE ${m._ause.toFixed(4)}</small>`;
     }
-    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}<small class="mean-width" id="indiv-scale-${method}"></small></div>`;
+    const nameDiv = `<div class="method-label" style="color:${COLORS[method]}">${NAMES[method]}${widthLabel}<div class="map-key indiv-scale-bar" id="indiv-scale-${method}" style="display:none"><span class="gradient" style="width:50px" aria-hidden="true"></span><span class="scale-tick indiv-scale-val">…</span></div></div>`;
     if (!m) {
       html += `<div class="method-row">${nameDiv}<p class="pending-method">Inference pending.</p></div>`;
       continue;
