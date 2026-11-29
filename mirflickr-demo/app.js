@@ -224,7 +224,7 @@ function mirflickrScale() {
     if (exclude && method === "deepensemble") continue;
     const m = example?.models[method];
     if (!m) continue;
-    s = Math.max(s, arrMax(rawMap(m, "error")), arrMax(rawMap(m, "width")));
+    s = Math.max(s, arrMax(displayMap(m, "error")), arrMax(displayMap(m, "width")));
   }
   return s;
 }

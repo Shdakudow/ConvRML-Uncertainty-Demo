@@ -38,7 +38,7 @@ function dcSharedScale() {
     if (exclude && method === "deepensemble") continue;
     const m = dcExample?.models[method];
     if (!m) continue;
-    s = Math.max(s, arrMax(rawMap(m, "error", dcExample)), arrMax(rawMap(m, "width", dcExample)));
+    s = Math.max(s, arrMax(displayMap(m, "error", dcExample, DC_CTX.blurEl)), arrMax(displayMap(m, "width", dcExample, DC_CTX.blurEl)));
   }
   return s;
 }
