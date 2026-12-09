@@ -39,7 +39,7 @@ function initUnpaired() {
   }
 
   async function manifest(name) {
-    const response = await fetch(base + "/" + name + ".json?v=q-width-1");
+    const response = await fetch(base + "/" + name + ".json?v=mse-ensemble-47");
     if (!response.ok) throw Error("Could not load " + name);
     return response.json();
   }
@@ -85,12 +85,12 @@ function initUnpaired() {
     if (stillsRawCache.has(name)) return stillsRawCache.get(name);
     try {
       const loaded = await Promise.all(stills.models.map(m =>
-        unpack(`${base}/stills/${name}/${m}.bin.gz`)
+        unpack(m === "deepensemble" ? `${base}/stills/${name}/${m}.bin.gz${exportVersion[m]}` : `https://raw.githubusercontent.com/Shdakudow/ConvNeXt-Diffusercam-UQ-Demo/6894a70a1b95c091d6d6b732782e8b81df2649bc/exports/unpaired/stills/${name}/${m}.bin.gz`)
       ));
       const shape = loaded[0].arrays.find(d => d.name === "lower").shape;
       const item = {
         width: shape[2], height: shape[1],
-        measurement: loaded[0].measurement,
+        measurement: loaded.find(model => model.measurement)?.measurement,
         models: Object.fromEntries(stills.models.map((m, i) => [m, loaded[i]])),
       };
       stillsRawCache.set(name, item);
@@ -273,7 +273,7 @@ function initUnpaired() {
       slider.max = meta.names.length - 1;
       slider.oninput = () => { video.pause(); video.currentTime = (Number(slider.value) + 0.25) / meta.fps; };
       video.preload = "auto";
-      video.src = base + "/" + id + ".mp4?v=q-width-1";
+      video.src = base + "/" + id + ".mp4?v=mse-ensemble-47";
     } catch {
       if (request === videoRequest) videoStatus.textContent = "Could not load sequence.";
     }
